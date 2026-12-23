@@ -1,24 +1,24 @@
 // Tries the backend the way a stranger with the public key would. Usage:
 //   AMPLIFY_BACKEND_URL=... AMPLIFY_BACKEND_PUBLISHABLE_KEY=... npm run test:backend -- [--slow]
 // Creates one thing and deletes it again. Run it on the local stack or on preview, not on production.
-import { createClientFromEnv } from '@aws-amplifygen3/backend-client-js'
-
-const db = createClientFromEnv()
+const { AMPLIFY_BACKEND_URL: url, AMPLIFY_BACKEND_PUBLISHABLE_KEY: apikey } = process.env
+const ask = async (path, args) => {
+  const r = await fetch(`${url}/rest/${path}`, { method: args ? 'POST' : 'GET', headers: { apikey, 'content-type': 'application/json' }, body: args && JSON.stringify(args) })
+  const text = await r.text(), body = text ? JSON.parse(text) : null
+  return r.ok ? { data: body } : { err: body?.message ?? `status ${r.status}`, code: body?.code }
+}
 let failed = 0
 const check = (name, ok, extra) => {
   console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : JSON.stringify(extra))
   if (!ok) failed++
 }
-const rpc = async (fn, args) => {
-  const { data, error } = await db.rpc(fn, args)
-  return { data, err: error?.message }
-}
+const rpc = (fn, args) => ask(`rpc/${fn}`, args)
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const patch = { f: 1, p: 2, s: 0, d: [[3, 4, 10, 10, 50, 50]] }
 
 for (const t of ['things', 'stops']) {
-  const { data, error } = await db.from(t).select('*')
-  check(`${t} can't be listed`, !!error && !data, data)
+  const r = await ask(`${t}?select=*`)
+  check(`${t} can't be listed`, r.code === '42501', r)
 }
 for (const fn of ['new_key', 'keeper', 'story']) check(`private.${fn} is not served`, !!(await rpc(fn, {})).err)
 
