@@ -4,7 +4,9 @@
 const { AMPLIFY_BACKEND_URL: url, AMPLIFY_BACKEND_PUBLISHABLE_KEY: apikey } = process.env
 const ask = async (path, args) => {
   const r = await fetch(`${url}/rest/${path}`, { method: args ? 'POST' : 'GET', headers: { apikey, 'content-type': 'application/json' }, body: args && JSON.stringify(args) })
-  const text = await r.text(), body = text ? JSON.parse(text) : null
+  const text = await r.text()
+  let body = null
+  try { body = text ? JSON.parse(text) : null } catch { /* the firewall in front of a deployed backend answers in HTML */ }
   return r.ok ? { data: body } : { err: body?.message ?? `status ${r.status}`, code: body?.code }
 }
 let failed = 0
@@ -48,11 +50,14 @@ for (const [name, o, want] of [
   ['an unknown thing', { p_code: 'zzzzzzzz' }, 'NO_THING'],
 ]) {
   const r = await stop(o)
-  check(`refuses ${name}`, r.err === want, r)
+  // a deployed backend's firewall may refuse a script tag before the database sees it
+  check(`refuses ${name}`, r.err === want || (name === 'text inside a patch' && r.err === 'status 403'), r)
 }
 
-const first = await stop({ p_note: 'Bought in 1999. Still works, 100%!' })
-check('add a stop', first.data?.n === 1, first)
+// the busiest drawing the page allows, to be sure nothing in front of the database refuses it
+const busy = { ...patch, d: Array.from({ length: 10 }, (_, i) => [i % 9, 5, ...Array.from({ length: 130 }, (_, j) => (i * 37 + j * 13) % 1000 / 10)]) }
+const first = await stop({ p_note: 'Bought in 1999. Still works, 100%!', p_patch: busy })
+check(`add a stop with a busy drawing (${JSON.stringify(busy.d).length} characters)`, first.data?.n === 1, first)
 const seen = JSON.stringify(await read())
 check('no secrets in a story', !seen.includes('hash') && !seen.includes(key) && !seen.includes(first.data.key))
 check('second stop too soon', (await stop()).err === 'TOO_SOON')

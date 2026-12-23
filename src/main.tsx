@@ -29,7 +29,7 @@ function App() {
     {page === 't' && c ? (sub === 'add' ? <AddStop key={c} code={c} /> : <Story key={c} code={c} />)
       : page === 'tag' && c ? <Tag key={c} code={c} />
       : page === 'keep' && c ? <Keeper key={at} code={c} />
-      : <Home lost={page !== ''} />}
+      : <Home lost={page !== '' && page !== 'ended'} ended={page === 'ended'} />}
     <footer>
       <p>No accounts, no tracking, no ads. A story can be read by anyone who has the tag’s code, so keep addresses and surnames out of it.</p>
       <p>Made by Sorted Studio with Claude, on AWS Amplify.</p>

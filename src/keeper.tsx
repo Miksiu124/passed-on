@@ -12,7 +12,7 @@ export function Keeper({ code }: { code: string }) {
   useEffect(() => { load() }, [])
   if (!isThing(thing)) return <Waiting thing={thing} retry={load} />
   const act = (f: () => Promise<unknown>) => f().then(() => { setError(''); return load() }, e => setError((e as Error).message))
-  const end = () => keeperDelete(code, key).then(() => { memory(m => { delete m.tags[code] }); go('/') }, e => setError((e as Error).message))
+  const end = () => keeperDelete(code, key).then(() => { memory(m => { delete m.tags[code] }); go('/ended') }, e => setError((e as Error).message))
   return <main class="narrow">
     <div class="label"><h1>Looking after {thing.name}</h1>
       <p>{count(thing.stops.length, 'stop')} so far. <a href={`/t/${code}`}>Read the story</a> or <a href={`/tag/${code}`}>print the tag again</a>.</p>

@@ -40,7 +40,7 @@ for (const [size, options] of Object.entries({ desktop: { viewport: { width: 128
   check(`${size}: a visitor sees no take-back button`, await other.getByText('Take my stop back').count() === 0)
   await page.goto(keep); await page.getByText('reported 1 time').waitFor(); await page.getByRole('button', { name: 'Hide' }).click(); await page.getByRole('button', { name: 'Show it again' }).waitFor(); await shot('keeper'); await fits('keeper')
   await other.reload(); await other.getByText('Nobody has written yet').waitFor(); check(`${size}: a hidden stop is gone for visitors`, true)
-  await page.getByRole('button', { name: 'End the story…' }).click(); await page.getByRole('button', { name: 'Yes, remove all of it' }).click(); await page.getByRole('heading', { name: 'Give a thing its life story' }).waitFor()
+  await page.getByRole('button', { name: 'End the story…' }).click(); await page.getByRole('button', { name: 'Yes, remove all of it' }).click(); await page.getByText('The story is gone').waitFor()
   await other.reload(); await other.getByText('No tag has this code').waitFor(); check(`${size}: an ended story is gone`, true)
   check(`${size}: no errors in the console ${errors.join(' | ')}`, !errors.filter(e => !/400/.test(e)).length)
 }

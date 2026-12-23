@@ -21,11 +21,12 @@ async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   let said = ''
   try {
     const r = await fetch(API + fn, { method: 'POST', headers: { 'content-type': 'application/json', apikey: KEY }, body: JSON.stringify(args) })
-    const text = await r.text(), data = text ? JSON.parse(text) : null
+    const text = await r.text()
+    const data = text ? JSON.parse(text) : null
     if (r.ok) return data as T
     said = data?.message
-  } catch { /* offline, or an answer that isn't JSON: the general message below */ }
-  throw new Error(SAY[said] ?? 'That didn’t get through. Check your connection and try again.')
+  } catch { /* offline, or the firewall, whose refusal is a web page the browser may not even let us read */ }
+  throw new Error(SAY[said] ?? `That didn’t get through. Check your connection and try again.${/^(create|add)_/.test(fn) ? ' If it keeps happening, take out symbols such as < and >: the site’s safety filter can refuse them.' : ''}`)
 }
 export const createThing = (t: { name: string; kind: string; colour: number; wish: string }) =>
   call<{ code: string; key: string }>('create_thing', { p_name: t.name, p_kind: t.kind, p_colour: t.colour, p_wish: t.wish })

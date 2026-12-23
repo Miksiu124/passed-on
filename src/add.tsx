@@ -6,6 +6,8 @@ import { isThing, Waiting } from './parts'
 import { useThing } from './use'
 
 const start = (): Patch => ({ f: Math.floor(Math.random() * 8), p: Math.floor(Math.random() * 6), s: 0, d: [] })
+// a firewall in front of the backend may refuse large requests, so a drawing stays small
+const long = (p: Patch) => JSON.stringify(p.d).length > 6500, full = (p: Patch) => p.d.length >= 60 || long(p)
 const PENS = [7, 2, 1, 5, 3, 4]
 export function AddStop({ code }: { code: string }) {
   const { thing, load } = useThing(code)
@@ -16,7 +18,7 @@ export function AddStop({ code }: { code: string }) {
   if (!isThing(thing)) return <Waiting thing={thing} retry={load} />
   const spot = (e: PointerEvent) => { const b = pad.current!.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height].map(v => Math.round(Math.max(0, Math.min(1, v)) * 1000) / 10) }
   const down = (e: PointerEvent) => {
-    if (drawing.current !== -1 || e.button || patch.d.length >= 60) return
+    if (drawing.current !== -1 || e.button || full(patch)) return
     e.preventDefault(); drawing.current = e.pointerId; pad.current!.setPointerCapture(e.pointerId)
     setPatch(p => ({ ...p, d: [...p.d, [pen, width, ...spot(e)]] }))
   }
@@ -25,7 +27,7 @@ export function AddStop({ code }: { code: string }) {
     const [x, y] = spot(e)
     setPatch(p => {
       const l = p.d[p.d.length - 1], dx = x - l[l.length - 2], dy = y - l[l.length - 1]
-      return dx * dx + dy * dy < 4 || JSON.stringify(p.d).length > 13000 ? p : { ...p, d: [...p.d.slice(0, -1), [...l, x, y]] }
+      return dx * dx + dy * dy < 4 || long(p) ? p : { ...p, d: [...p.d.slice(0, -1), [...l, x, y]] }
     })
   }
   const up = (e: PointerEvent) => { if (drawing.current === e.pointerId) drawing.current = -1 }
@@ -49,6 +51,7 @@ export function AddStop({ code }: { code: string }) {
           <button type="button" class="text" aria-pressed={width === 11} onClick={() => setWidth(width === 11 ? 5 : 11)}>Thick</button>
           <button type="button" class="text" disabled={!patch.d.length} onClick={() => setPatch({ ...patch, d: patch.d.slice(0, -1) })}>Undo</button>
         </div>
+        {full(patch) && <p class="small" role="status">The patch is full of thread. Undo a line to draw more.</p>}
       </div>
       <div>
         <fieldset><legend>Fabric</legend><div class="swatches">{FABRIC.map((f, i) => <label title={FABRIC_NAME[i]}><input type="radio" name="fabric" checked={patch.f === i} onChange={() => setPatch({ ...patch, f: i })} aria-label={FABRIC_NAME[i]} /><span style={{ background: f }} /></label>)}</div></fieldset>

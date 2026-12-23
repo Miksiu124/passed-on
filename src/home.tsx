@@ -5,7 +5,7 @@ import { go } from './main'
 import { isThing } from './parts'
 import { useThing } from './use'
 
-export function Home({ lost }: { lost: boolean }) {
+export function Home({ lost, ended }: { lost: boolean; ended: boolean }) {
   const { thing: guitar } = useThing('oldguitar')
   const [name, setName] = useState(''), [kind, setKind] = useState('book'), [colour, setColour] = useState(3), [wish, setWish] = useState('')
   const [code, setCode] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('')
@@ -19,6 +19,7 @@ export function Home({ lost }: { lost: boolean }) {
     } catch (x) { setError((x as Error).message); setBusy(false) }
   }
   return <main>
+    {ended && <p class="notice" role="status">The story is gone, with every stop and patch. You can take the tag off now.</p>}
     {lost && <p class="notice" role="status">That page doesn’t exist, so here is the front page.</p>}
     <section class="hero">
       <div>
