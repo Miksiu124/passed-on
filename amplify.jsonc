@@ -1,0 +1,21 @@
+{
+  "name": "passed-on",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Passed On",
+      "emailAndPassword": {
+        "enabled": false
+      }
+    }
+  },
+  "spa_fallback": "/index.html"
+}
