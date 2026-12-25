@@ -2,6 +2,8 @@
 
 Live at https://passed-on.amplify.app
 
+![The loud blue guitar with six patches, beside the notes of its owners. The story is invented.](docs/guitar.png)
+
 Give a thing its life story. Tie a paper tag to something you are giving away. Whoever holds it next scans the tag, adds a line about their time with it and sews on a patch they drew themselves. Then they pass it on, and the story goes along.
 
 - **No accounts.** The code on the tag is the way in. The maker gets a separate keeper link for hiding a rude stop or ending the story.
