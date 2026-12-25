@@ -1,5 +1,7 @@
 # Passed On
 
+Live at https://passed-on.amplify.app
+
 Give a thing its life story. Tie a paper tag to something you are giving away. Whoever holds it next scans the tag, adds a line about their time with it and sews on a patch they drew themselves. Then they pass it on, and the story goes along.
 
 - **No accounts.** The code on the tag is the way in. The maker gets a separate keeper link for hiding a rude stop or ending the story.
@@ -42,4 +44,4 @@ Deploy with `aws amplifygen3 deploy`, to `preview` first.
 
 ## Made with
 
-Designed and written with Claude Code and the AWS Amplify skill from the AWS Agent Toolkit. Preact, Vite, `qrcode-generator`, and the typeface Bricolage Grotesque (SIL Open Font License). Code: MIT.
+Designed and written with Claude Code and the AWS Amplify skill from the AWS Agent Toolkit ([how it was used](docs/AMPLIFY-SKILL.md)). Preact, Vite, `qrcode-generator`, and the typeface Bricolage Grotesque (SIL Open Font License). Code: MIT.
